@@ -37,9 +37,9 @@ public class PropertyParser {
 
 	public List<Group> parse(Reader reader) {
 		try (BufferedReader br = new BufferedReader(reader)) {
-			while (br.ready()) {
-				String line = br.readLine().trim();
-				parseLine(line);
+			String line;
+			while ((line = br.readLine()) != null) {
+				parseLine(line.trim());
 			}
 		} catch (IOException e) {
 			throw new RuntimeException(e);
@@ -49,7 +49,13 @@ public class PropertyParser {
 	}
 
 	private void parseLine(String line) {
-		if (line.isEmpty() || line.charAt(0) == '!') {
+		if (line.isEmpty()) {
+			// A blank line detaches any preceding comments from the next property
+			currentProperty = new Property();
+			return;
+		}
+
+		if (line.charAt(0) == '!') {
 			return;
 		}
 
